@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veritas - Cyber-Forensics Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.7); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(6, 182, 212, 0.2); 
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: #06b6d4; 
+            box-shadow: 0 0 10px #06b6d4, 0 0 20px #06b6d4;
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: scan 2s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 80%;
+            max-height: 250px;
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: #1e293b; 
+            stroke-width: 3.8;
+        }
+
+        .circle {
+            fill: none;
+            stroke-width: 2.8;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1.2s ease-out;
+        }
+
+        .percentage {
+            fill: #fff;
+            font-family: monospace;
+            font-size: 0.5em;
+            text-anchor: middle;
+            font-weight: bold;
+        }
+
+        input[type="file"]::file-selector-button {
+            border: none;
+            background: rgba(6, 182, 212, 0.2);
+            padding: 8px 16px;
+            border-radius: 4px;
+            color: #22d3ee; 
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: monospace;
+            text-transform: uppercase;
+        }
+        input[type="file"]::file-selector-button:hover {
+            background: rgba(6, 182, 212, 0.4);
+        }
+
+        .drag-active {
+            border-color: #22d3ee !important; 
+            background: rgba(6, 182, 212, 0.1) !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-300 min-h-screen p-4 md:p-8 font-sans selection:bg-cyan-500 selection:text-slate-900 relative">
+    
+    <div class="fixed inset-0 z-0 pointer-events-none opacity-20" style="background-image: radial-gradient(circle at 50% 50%, #06b6d4 0%, transparent 60%);"></div>
+
+    <div class="max-w-6xl mx-auto relative z-10">
+        <!-- Header -->
+        <header class="mb-10 text-center md:text-left border-b border-slate-700 pb-6 flex flex-col md:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-4xl font-black text-white tracking-widest uppercase mb-2 drop-shadow-md">
+                    <span class="text-cyan-500">O.C.T.O.</span> Veritas
+                </h1>
+                <p class="text-cyan-600 font-mono text-xs md:text-sm uppercase tracking-widest">Multi-Modal Cyber-Forensics Engine // v3.0</p>
+            </div>
+            <div class="mt-4 md:mt-0 font-mono text-xs text-slate-500 text-center md:text-right">
+                STATUS: <span class="text-green-400">ONLINE</span><br>
+                SECURE UPLINK: <span class="text-cyan-400">ESTABLISHED</span>
+            </div>
+        </header>
+
+        <form id="verifyForm" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+                <!-- Text Node -->
+                <div class="glass-panel p-5 rounded-xl border-t-4 border-t-cyan-500 hover:border-t-cyan-300 transition-colors group">
+                    <div class="flex items-center mb-4 text-cyan-500 group-hover:text-cyan-400 transition-colors">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <h3 class="font-bold tracking-wider uppercase text-sm font-mono">Text Node</h3>
+                    </div>
+                    <textarea name="text" rows="3" class="w-full bg-slate-800/80 text-white rounded p-3 text-sm border border-slate-700 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 outline-none resize-none font-mono placeholder-slate-600" placeholder="Inject textual payload..."></textarea>
+                </div>
+
+                <!-- Image Node with Drag and Drop -->
+                <div id="dropZoneImage" class="glass-panel p-5 rounded-xl border-t-4 border-t-purple-500 border-2 border-transparent hover:border-purple-500/50 transition-colors group">
+                    <div class="flex items-center mb-4 text-purple-500 group-hover:text-purple-400 transition-colors pointer-events-none">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <h3 class="font-bold tracking-wider uppercase text-sm font-mono">Image Node</h3>
+                    </div>
+                    <input type="file" id="imageInput" name="image" accept="image/*" class="w-full text-xs text-slate-400 font-mono mt-2">
+                    <p class="text-[10px] text-slate-500 mt-3 font-mono uppercase pointer-events-none">Select or drag & drop image</p>
+                </div>
+
+                <!-- Video Node with Drag and Drop -->
+                <div id="dropZoneVideo" class="glass-panel p-5 rounded-xl border-t-4 border-t-pink-500 border-2 border-transparent hover:border-pink-500/50 transition-colors group">
+                    <div class="flex items-center mb-4 text-pink-500 group-hover:text-pink-400 transition-colors pointer-events-none">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <h3 class="font-bold tracking-wider uppercase text-sm font-mono">Video Node</h3>
+                    </div>
+                    <input type="file" id="videoInput" name="video" accept="video/*" class="w-full text-xs text-slate-400 font-mono mt-2">
+                    <p class="text-[10px] text-slate-500 mt-3 font-mono uppercase pointer-events-none">Select or drag & drop video</p>
+                </div>
+
+                <!-- Audio Node -->
+                <div class="glass-panel p-5 rounded-xl border-t-4 border-t-emerald-500 hover:border-t-emerald-400 transition-colors group">
+                    <div class="flex items-center mb-4 text-emerald-500 group-hover:text-emerald-400 transition-colors">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M12 18V6m0 12l-6-6H4a1 1 0 01-1-1V9a1 1 0 011-1h2l6-6v12z"></path></svg>
+                        <h3 class="font-bold tracking-wider uppercase text-sm font-mono">Audio Node</h3>
+                    </div>
+                    <input type="file" name="audio" accept="audio/*" class="w-full text-xs text-slate-400 font-mono mt-2">
+                    <p class="text-[10px] text-slate-600 mt-3 font-mono uppercase">Provide acoustic waveform</p>
+                </div>
+            </div>
+
+            <button type="submit" id="analyzeBtn" class="w-full py-5 mt-6 glass-panel rounded-xl text-cyan-400 font-bold uppercase tracking-[0.2em] border-cyan-500/50 hover:bg-cyan-900/40 hover:text-cyan-300 transition-all flex justify-center items-center shadow-[0_0_15px_rgba(6,182,212,0.2)] hover:shadow-[0_0_25px_rgba(6,182,212,0.4)]">
+                <span id="btnText">Initiate Multi-Modal Scan</span>
+                <span id="btnSpanning" class="hidden flex items-center">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-cyan-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    UPLOADING DATA PACKETS...
+                </span>
+            </button>
+        </form>
+
+        <!-- Scanning Progress Overlay -->
+        <div id="scanningZone" class="hidden mt-8 p-12 glass-panel rounded-2xl relative overflow-hidden flex flex-col items-center justify-center min-h-[300px]">
+            <div class="scan-line" style="display: block;"></div>
+            <div class="text-cyan-500 font-mono text-xl tracking-widest animate-pulse mb-6" id="scanText">ANALYZING FRAGMENTS</div>
+            <div class="w-full max-w-md bg-slate-800 rounded-full h-2.5">
+                <div class="bg-cyan-500 h-2.5 rounded-full transition-all duration-300 ease-out shadow-[0_0_10px_#06b6d4]" id="uploadProgressBar" style="width: 0%"></div>
+            </div>
+            <div class="mt-2 text-xs font-mono text-cyan-400"><span id="progressPct">0</span>% COMPUTING...</div>
+        </div>
+
+        <!-- Result Container -->
+        <div id="results" class="hidden mt-8 glass-panel rounded-2xl p-6 md:p-10 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 font-mono text-[10px] text-slate-600 uppercase">SYS-ID: FORENSICS-VERDICT-9000</div>
+            
+            <div class="flex flex-col md:flex-row gap-8 items-center lg:items-start">
+                <!-- Chart/Gauge Side -->
+                <div class="w-full md:w-1/3 flex flex-col items-center pt-2">
+                    <svg viewBox="0 0 36 36" class="circular-chart text-cyan-500">
+                        <path class="circle-bg"
+                            d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831"
+                        />
+                        <path class="circle drop-shadow-md"
+                            stroke="currentColor"
+                            stroke-dasharray="0, 100"
+                            id="gaugePath"
+                            d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831"
+                        />
+                        <text x="18" y="20.85" class="percentage text-white drop-shadow" id="gaugeText">0%</text>
+                    </svg>
+                    <div class="mt-6 font-black uppercase text-xl md:text-2xl tracking-widest text-center">
+                        <span id="verdictLabel" class="text-white drop-shadow-lg">AWAITING SIGNAL</span>
+                    </div>
+                    <div class="text-[10px] text-slate-500 font-mono tracking-widest mt-1">CONFIDENCE MATRIX</div>
+                </div>
+
+                <!-- Metrics & Reasoning Side -->
+                <div class="w-full md:w-2/3">
+                    <div class="flex justify-between items-center border-b border-slate-700/50 mb-6 pb-2">
+                        <h2 class="text-sm font-mono font-bold text-slate-400 uppercase tracking-widest flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                            Vector Isolation
+                        </h2>
+                        <!-- Copy Report Button -->
+                        <button id="copyReportBtn" class="bg-slate-800 hover:bg-slate-700 text-[10px] uppercase font-mono tracking-widest py-1.5 px-3 rounded border border-slate-600 text-cyan-400 transition-colors flex items-center">
+                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            Copy JSON
+                        </button>
+                    </div>
+
+                    <div id="modalityContainer" class="space-y-5"></div>
+
+                    <!-- Reasoning Box -->
+                    <div class="mt-8 bg-slate-900/80 border border-slate-700/50 rounded-lg p-5 shadow-inner">
+                        <h4 class="text-cyan-500 font-mono text-[10px] uppercase tracking-widest mb-3 flex items-center">
+                            <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Core Diagnostic Output
+                        </h4>
+                        <p id="reasoningText" class="text-slate-300 font-mono text-sm leading-relaxed border-l-2 border-cyan-500/30 pl-3"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Drag and Drop Logic
+        const setupDragAndDrop = (zoneId, inputId) => {
+            const zone = document.getElementById(zoneId);
+            const input = document.getElementById(inputId);
+            
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                zone.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                zone.addEventListener(eventName, () => zone.classList.add('drag-active'), false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                zone.addEventListener(eventName, () => zone.classList.remove('drag-active'), false);
+            });
+
+            zone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                if(files.length > 0) {
+                    input.files = files; // Assign files directly
+                }
+            }, false);
+        };
+
+        setupDragAndDrop('dropZoneImage', 'imageInput');
+        setupDragAndDrop('dropZoneVideo', 'videoInput');
+
+        let lastReportData = null; // Store for copy button
+
+        // Copy Report JSON
+        document.getElementById('copyReportBtn').addEventListener('click', () => {
+            if(!lastReportData) return;
+            navigator.clipboard.writeText(JSON.stringify(lastReportData, null, 2)).then(() => {
+                const btn = document.getElementById('copyReportBtn');
+                const origHtml = btn.innerHTML;
+                btn.innerHTML = `<svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Copied!`;
+                setTimeout(() => btn.innerHTML = origHtml, 2000);
+            });
+        });
+
+        document.getElementById('verifyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            
+            let hasInput = false;
+            for(let [key, value] of formData.entries()) {
+                if(value instanceof File && value.size > 0) hasInput = true;
+                if(typeof value === 'string' && value.trim() !== '') hasInput = true;
+            }
+
+            if(!hasInput) {
+                alert("SYSTEM WARNING: No data detected. Please inject at least one payload node.");
+                return;
+            }
+
+            const btn = document.getElementById('analyzeBtn');
+            document.getElementById('btnText').classList.add('hidden');
+            document.getElementById('btnSpanning').classList.remove('hidden');
+            btn.disabled = true;
+            btn.classList.add('cursor-not-allowed', 'opacity-60');
+
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('scanningZone').classList.remove('hidden');
+
+            const bar = document.getElementById('uploadProgressBar');
+            const pctText = document.getElementById('progressPct');
+            let progressInterval;
+            
+            // Artificial Progress filling to 90% while fetching
+            bar.style.width = '0%';
+            pctText.textContent = '0';
+            let mockProgress = 0;
+            progressInterval = setInterval(() => {
+                if(mockProgress < 90) {
+                    mockProgress += Math.random() * 5; // slow erratic climb
+                    if(mockProgress > 90) mockProgress = 90;
+                    bar.style.width = `${mockProgress}%`;
+                    pctText.textContent = Math.floor(mockProgress);
+                }
+            }, 300);
+
+            try {
+                const response = await fetch('/api/v1/verify', { method: 'POST', body: formData });
+                const data = await response.json();
+                
+                clearInterval(progressInterval);
+                bar.style.width = '100%';
+                pctText.textContent = '100';
+
+                // Small delay to show 100% completion before rendering
+                setTimeout(() => {
+                    if(response.status !== 200 || data.error) {
+                        alert('SYSTEM ERROR: ' + (data.error || "Unknown Error"));
+                        document.getElementById('scanningZone').classList.add('hidden');
+                    } else {
+                        lastReportData = data;
+                        renderUI(data);
+                        document.getElementById('scanningZone').classList.add('hidden');
+                    }
+                }, 500);
+
+            } catch (err) {
+                clearInterval(progressInterval);
+                alert("KERNEL PANIC: Connection interrupted or Payload too massive.");
+                console.error(err);
+                document.getElementById('scanningZone').classList.add('hidden');
+            } finally {
+                document.getElementById('btnText').classList.remove('hidden');
+                document.getElementById('btnSpanning').classList.add('hidden');
+                btn.disabled = false;
+                btn.classList.remove('cursor-not-allowed', 'opacity-60');
+            }
+        });
+
+        function renderUI(data) {
+            document.getElementById('results').classList.remove('hidden');
+
+            const isFake = data.final_prediction === "fake";
+            const confPct = (data.confidence * 100).toFixed(1);
+
+            const colorClass = isFake ? 'text-red-500' : 'text-green-500';
+            const strokeColor = isFake ? '#ef4444' : '#22c55e';
+            
+            const gaugePath = document.getElementById('gaugePath');
+            const gaugeText = document.getElementById('gaugeText');
+            gaugePath.style.stroke = strokeColor;
+            
+            setTimeout(() => { gaugePath.setAttribute('stroke-dasharray', `${confPct}, 100`); }, 50);
+            
+            gaugeText.textContent = confPct + "%";
+            gaugeText.style.fill = strokeColor;
+
+            const verdictLabel = document.getElementById('verdictLabel');
+            verdictLabel.textContent = "VERDICT: " + (isFake ? "ALTERED/DEEPFAKE" : "AUTHENTIC");
+            verdictLabel.className = colorClass;
+
+            const container = document.getElementById('modalityContainer');
+            container.innerHTML = '';
+
+            const colorMap = { text: 'bg-cyan-500', image: 'bg-purple-500', video: 'bg-pink-500', audio: 'bg-emerald-500' };
+            const labelMap = { text: 'TEXT NODE', image: 'IMAGE NODE', video: 'VIDEO NODE', audio: 'AUDIO NODE' };
+
+            if(data.details) {
+                for(let mod in data.details) {
+                    if(data.details[mod] !== null) {
+                        const score = (data.details[mod] * 100).toFixed(1);
+                        const isModFake = data.details[mod] > 0.5;
+                        const modVerdict = isModFake ? "FAKE" : "REAL";
+                        const modColor = isModFake ? "text-red-400" : "text-green-400";
+                        const progressColor = colorMap[mod] || 'bg-cyan-500';
+                        
+                        const row = document.createElement('div');
+                        row.className = 'flex flex-col';
+                        row.innerHTML = `
+                            <div class="flex justify-between items-end mb-1">
+                                <span class="font-mono text-xs text-slate-300 uppercase tracking-widest"><span class="${progressColor.replace('bg-', 'text-')} opacity-70 border border-current px-1 py-0.5 rounded mr-2">SYS</span>${labelMap[mod] || mod}</span>
+                                <div class="text-[10px] font-mono font-bold tracking-widest">
+                                    <span class="${modColor} mr-2 drop-shadow-sm">${modVerdict}</span>
+                                    <span class="text-slate-500">AI PROBABILITY: ${score}%</span>
+                                </div>
+                            </div>
+                            <div class="w-full h-[3px] bg-slate-800 rounded-full overflow-hidden border border-slate-700/50">
+                                <div class="h-full ${progressColor} shadow-[0_0_8px_currentColor]" style="width: ${score}%"></div>
+                            </div>
+                        `;
+                        container.appendChild(row);
+                    }
+                }
+            }
+
+            const reasoningEl = document.getElementById('reasoningText');
+            reasoningEl.textContent = data.explanation || "Diagnostic inference returned no specific logic.";
+        }
+    </script>
+</body>
+</html>
